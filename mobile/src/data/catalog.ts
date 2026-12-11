@@ -31,3 +31,23 @@ export const books: Book[] = [
 export function byId(id: string): Book | undefined {
   return books.find(book => book.id === id);
 }
+
+
+// Decompõe acentos, remove marcas e converte para minúsculas.
+export function normalize(value: string): string {
+  return value.normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+// Recebe texto e gênero; não modifica o array books.
+export function filterBooks(term: string, genre: string): Book[] {
+  const query = normalize(term.trim()); // Retira espaços externos.
+  return books.filter(book => {
+    // Todos ignora gênero; caso contrário, exige igualdade.
+    const matchesGenre = genre === 'Todos' || genre === book.genre;
+    // Monta texto pesquisável a partir de três campos.
+    const text = normalize([book.title, book.author, book.genre].join(' '));
+    // && exige que as duas condições sejam verdadeiras.
+    return matchesGenre && text.includes(query);
+  });
+}
